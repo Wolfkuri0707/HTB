@@ -86,6 +86,133 @@ Chạy lệnh rồi lấy đáp án:
 
 ### Q6: Use a mask attack to crack the third password hash. (Hash: 1e293d6912d074c0fd15844d803400dd)
 
+Do đã được gợi ý rằng password sẽ là:  
+Bắt dầu bằng chữ cái viết hoa  
+Sau đó là 4 chữ cái viết thường  
+Tiếp đến là 1 con số  
+Tiếp đến là 1 ký tự đặc biệt  
+mình sẽ dùng lệnh: `hashcat -a 3 -m 0 1e293d6912d074c0fd15844d803400dd '?u?l?l?l?l?d?s'` để lấy password 
+
+![answer](./images/pic12.jpg)
+
+> **Đáp án:** `Mouse5!`
+
+---
+
+### Q7: What is Mark's password?
+
+![answer](./images/hint.jpg)
+
+Từ gợi ý của đề bài, mình sẽ tạo 1 file tên: `wordlist.txt` bao gồm những từ mà mình đoán có thể xuất hiện trong mật khẩu
+
+![answer](./images/pic13.jpg)
+
+Tiếp đến, tạo 1 file `rule` về các số có thể xuất hiện
+
+![answer](./images/pic14.jpg)
+
+Chạy lệnh: `hashcat --force wordlist.txt -r custom.rule --stdpit | awk 'length($0) >= 12' > dapan.txt`
+
+![answer](./images/pic15.jpg)
+
+Vậy ta đã tìm ra đáp án
+
+> **Đáp án:** `Baseball1998!`
+
+---
+
+### Q8: What is Mark's password?
+
+Đầu tiên ta thực hiện tải folder zip về rồi tiến hành `unzip`
+
+![unzip](./images/pic16.jpg)
+
+Sau khi `unzip`, ta nhận được file `Confidential.xlsx`  
+Tiếp đến, ta sẽ tiến hành trích xuất chuỗi băm mật khẩu từ file này  
+Câu lệnh: `python3 /usr/share/john/office2john.py Confidential.xlsx > hihi.hash`
+
+![hash](./images/pic17.jpg)
+
+Mình sẽ sử dụng bộ từ điển `rockyou.txt` để bắt đầu tìm mật khẩu của file `hihi.hash`  
+Lệnh: `john --wordlist=/usr/share/wordlists/rockyou.txt hihi.hash`
+
+![get_pass](./images/pic18.jpg)
+
+Như vậy, mình đã tìm ra được mật khẩu của file excel này là: `beethoven`
+
+> **Đáp án:** `beethoven`
+
+---
+
+### Q9: Run the above target then navigate to http://ip:port/download, then extract the downloaded file. Inside, you will find a password-protected VHD file. Crack the password for the VHD and submit the recovered password as your answer.
+
+Ban đầu, tiến hành tải file zip rồi giải nén: 
+
+![unzip](./images/pic19.jpg)
+
+Sau khi giải nén, ta được file `Private.vhd` đây là 1 ổ đĩa ảo mà ta cần mật khẩu của nó, khi lấy được mật khẩu, ta truy cập vào ổ đĩa ảo này thì sẽ có `flag`  
+Sử dụng lệnh: `bitlocker2john -i Private.vhd > Private.hashes` để trích xuất chuỗi băm mật khẩu của file này
+
+![unzip](./images/pic20.jpg)
+
+Thử xem nội dung của file `Private.hashes` là file chứa mã băm mật khẩu
+
+![unzip](./images/pic21.jpg)
+
+Như vậy, ta đã có mã băm mật khẩu, từ đây mình sẽ sử dụng bộ từ điển `rockyou.txt` để tiến hành tìm ra mật khẩu  
+Lệnh: `hashcat -a 0 -m 22100 <PASSWORD HASH> /usr/share/wordlists/rockyou.txt` 
+
+![unzip](./images/pic22.jpg)
+
+![answer](./images/pic23.jpg)
+
+Như vậy mật khẩu là: `francisco`
+
+> **Đáp án:** `francisco`
+
+---
+
+### Q10: Mount the BitLocker-encrypted VHD and enter the contents of flag.txt as your answer.
+
+Để lấy được `flag`, mình sẽ phải tận dụng password vừa lấy được  
+Như ta đã biết, `Private.vhd` là file chứa ổ đĩa ảo, trong đấy có những thư mục hay file, để truy cập được vào ổ đĩa ảo này thì ta phải mount nó ra 1 folder trống  
+Mình sẽ tiến hành tạo 2 folder để tiến hành `mount` nội dung trong ổ đĩa đó về  
+`/mnt/bitlocker` là nơi để tạo ra 1 ổ đĩa ảo thô đã giải mã  
+`/mnt/decrypted` là nơi để đọc hệ thống tệp tin trong ổ đĩa ảo đó trông qua dữ liệu thô đã giải mã trong `/mnt/bitlocker`
+
+![new_folder](./images/pic24.jpg)
+
+Mình sẽ chạy lệnh `lsblk` để liệt kê các phân vùng để nhận diện chính xác rồi đưa vào `/mnt/bitlocker`
+
+![check](./images/pic25.jpg)
+
+Như vậy, `Private.vhd` được gắ vào hệ thống ở thiết bị `loop0p1`  
+Chạy các lệnh:  
+Lệnh: `sudo dislocker /dev/loop0p1 -ufrancisco -- /mnt/bitlocker` để tiến hành giải mã dữ liệu thô  
+Lệnh: `sudo mount -o loop /mnt/bitlocker/dislocker-file /mnt/decrypted` để tiến hành `mount` về để đọc nội dung  
+lệnh: `ls -la /mnt/decrypted` xem các thư mục, file hiện có trong ổ đĩa 
+
+![check](./images/pic26.jpg)
+
+Lấy đáp án: 
+
+![answer](./images/pic27.jpg)
+
+> **Đáp án:** `43d95aeed3114a53ac66f01265f9b7af`
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
