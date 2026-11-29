@@ -282,19 +282,72 @@ flag nằm ở ngay màn hình Desktop:
 
 > **Đáp án:** `HTB{R3m0t3DeskIsw4yT00easy}`
 
+---
 
+### Q14: Find the user for the SMB service and crack their password. Then, when you log in, you will find the flag in a file there. Submit the flag you found as the answer.
 
+Ở đây, mình có thử `bruteforce` bằng phần mềm `hydra` nhưng không được do phiên bản `SMB` này không tương thích với công cụ nên đã bị lỗi
 
+![bruteforce](./images/pic41.jpg)
 
+Mình sẽ nghĩ thử theo hướng khác, công cụ `Metasploit` cũng có hỗ trợ `bruteforcing`, mình sẽ thử tìm xem có module nào liên quan đến `smb_login` rồi sử dụng 
 
+![bruteforce](./images/pic42.jpg)
 
+Mình sẽ sử dụng module số 0, Tiến hành cài đặt các options trong module để chuẩn bị thực hiện `bruteforcing`:  
+Lệnh: `set USER_FILE username.list`  
+Lệnh: `set PASS_FILE password.list`  
+Lệnh: `set RHOSTS <IP>`
 
+![prepare](./images/pic43.jpg)
 
+Sau 1 hồi chờ đợi thì mình đã tìm được tài khoản: 
+`username: john`  
+`password: november`
 
+![prepare](./images/pic44.jpg)
 
+Mình dùng tên đăng nhập và mật khẩu này để kết nối tới địa chỉ IP bằng giao thức SMB: 
+Lệnh: `smbclient -L //<IP> -U john` để xem có những thư mục nào tồn tại
 
+![prepare](./images/check.jpg)
 
+Ta thấy có thư mục `CASSIE`, mình sẽ vào thư mục này !!!
 
+![prepare](./images/pic45.jpg)
 
+Mình đã thử liệt kê các files và cố lấy flag nhưng không được, có lẽ tài khoản này không có quyền  
+Sau thử quay lại bước đầu rồi chạy `bruteforcing` trên `metasploit` để tìm thêm các tài khoản khác thì mình đã tìm được:  
+`username: cassie`  
+`password: 12345678910`
 
+![prepare](./images/pic46.jpg)
+
+Đăng nhập bằng tài khoản này thì đã lấy được flag và xem nội dung bên trong folders 
+
+![prepare](./images/pic47.jpg)
+
+> **Đáp án:** `HTB{S4ndM4ndB33}`
+
+---
+
+### Q15: Use the credentials provided to log into the target machine and retrieve the MySQL credentials. Submit them as the answer. (Format: <username>:<password>)
+
+Dựa theo username và password đã cung cấp, mình sẽ tiến hành `SSH` vào máy nạn nhân  
+Lệnh: `ssh sam@<IP>` rồi nhập `password: B@tm@n2022!`
+
+![bruteforce](./images/pic48.jpg)
+
+Như vậy mình đã đăng nhập thành công  
+Chạy lệnh: `grep -rn "SQL"` để tìm xem ``MYSQL` ở đâu
+
+![bruteforce](./images/pic49.jpg)
+
+Như vậy ta đã tìm thấy chính xác thư mục chứa thông tin  
+
+![bruteforce](./images/pic50.jpg)
+
+Di chuyển đến thư mục rồi lấy đáp án
+
+> **Đáp án:** `superdba:admin`
 
