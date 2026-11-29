@@ -200,15 +200,87 @@ Lấy đáp án:
 
 > **Đáp án:** `43d95aeed3114a53ac66f01265f9b7af`
 
+---
 
+### Q11: Find the user for the WinRM service and crack their password. Then, when you log in, you will find the flag in a file there. Submit the flag you found as the answer.
 
+Ta tải file zip về rồi giải nén sẽ được 2 file là `username.list` `password.list`
 
+![new_folder](./images/pic28.jpg)
 
+Mình sẽ dùng công cụ `netexec` để thử từng `username.list` với `password.list`  
+Chạy lệnh: `netexec winrm <IP> -u username.list -p password.list`
 
+![new_folder](./images/pic29.jpg)
 
+Công cụ thử từng trường hợp: 
 
+![new_folder](./images/pic30.jpg)
 
+Sau 1 hồi đợi tìm ra tài khoản, mình đã tìm được:  
+`username: john`  
+`password: november`  
+Mình sẽ dùng công cụ `evel-winrm` để khai tài khoản, mật khẩu này vào cmd của máy nạn nhân  
+Chạy lệnh: `evil-winrm <IP> -u john -p november`
 
+![new_folder](./images/pic31.jpg)
+
+Như vậy mình đã truy cập được vào thư mục user của john, từ đây mình chỉ cần di chuyển giữa các thư mục rồi lấy đáp án 
+
+![answer](./images/pic32.jpg)
+
+> **Đáp án:** `HTB{That5Novemb3r}`
+
+---
+
+### Q12: Find the user for the SSH service and crack their password. Then, when you log in, you will find the flag in a file there. Submit the flag you found as the answer.
+
+Vẫn dựa theo file `username` và `password` được cung cấp đấy, lần này mình sẽ dùng công cụ `hydra` để thực hiện `bruteforce` tìm ra tài khoản đăng nhập vào phương thức `ssh`  
+Chạy lệnh: `hydra -L username.list -p password.list ssh://<IP>`
+
+![answer](./images/pic33.jpg)
+
+Sau 1 hồi đợi phần mềm `hydra` thực hiện `bruteforce` mình đã tìm ra tên đăng nhập và tài khoản là:  
+`username: dennis`  
+`password: rockstar`
+
+![answer](./images/pic34.jpg)
+
+Mình sẽ dùng thông tin này để đăng nhập bằng giao thức `SSH` 
+
+![answer](./images/pic35.jpg)
+
+Từ đây, chỉ cần tìm flag trong các thư mục
+
+![answer](./images/pic36.jpg)
+
+> **Đáp án:** `HTB{Let5R0ck1t}`
+
+---
+
+### Q13: Find the user for the RDP service and crack their password. Then, when you log in, you will find the flag in a file there. Submit the flag you found as the answer.
+
+Tương tự như ở bài trước, mình sẽ dùng công cụ hydra, nhưng lần này chúng ta sẽ thực hiện `bruteforce` tìm ra tài khoản đăng nhập được bằng phương thức `RDP`  
+Chạy lệnh: `hydra -L username.list -P password.list rdp://<IP>`
+
+![bruteforce](./images/pic37.jpg)
+
+Sau 1 hồi đợi `bruteforce` mình đã tìm ra thông tin tài khoản:  
+`username: chris`  
+`password: 789456123`
+
+![bruteforce](./images/pic38.jpg)
+
+Mình sẽ tiến hành kết nối với máy chủ theo phương thức `rdp`:  
+Lệnh: `xfreerdp /v:<IP> /u:chris /p:789456123`
+
+![bruteforce](./images/pic39.jpg)
+
+flag nằm ở ngay màn hình Desktop:
+
+![bruteforce](./images/pic40.jpg)
+
+> **Đáp án:** `HTB{R3m0t3DeskIsw4yT00easy}`
 
 
 
