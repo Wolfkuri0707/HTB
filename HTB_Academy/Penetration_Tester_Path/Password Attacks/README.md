@@ -351,3 +351,14 @@ Di chuyển đến thư mục rồi lấy đáp án
 
 > **Đáp án:** `superdba:admin`
 
+---
+
+### Q16: Where is the SAM database located in the Windows registry? (Format: ****\***)
+
+Dựa theo như thông tin bài đọc, ta biết được:  
+`HKLM/SAM` là nơi chứa password hashes của các người dùng  
+`HKLM/SYSTEM` chứa system boot key  
+`HKLM/SECURITY` chứa những thông tin nhạy cảm ví dụ như thông tin đăng nhập miền (DCC2), mật khẩu dạng văn bản gốc, khóa DPAPI, ...
+
+> **Đáp án:** `HKLM\SAM`
+
