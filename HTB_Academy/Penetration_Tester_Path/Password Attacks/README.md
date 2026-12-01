@@ -397,5 +397,25 @@ Như vậy ta đã tìm ra được 2 cái LSA secret, đáp án là cái dướ
 
 > **Đáp án:** `frontdesk:Password123`
 
+---
+
+### Q19: What is the name of the executable file associated with the Local Security Authority Process?
+
+Tên tệp thực thi là `lsass.exe` nó có vai trò là thực thi các chính sách bảo mật của Windows, xử lý quá trình đăng nhập của người dùng, tạo mã thông báo truy cập, quản lý dữ liệu xác thực nhạy cảm (có LSA secrets) trong bộ nhớ Ram
+
+> **Đáp án:** `lsass.exe`
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
