@@ -362,3 +362,40 @@ Dựa theo như thông tin bài đọc, ta biết được:
 
 > **Đáp án:** `HKLM\SAM`
 
+---
+
+### Q17: Apply the concepts taught in this section to obtain the password to the ITbackdoor user account on the target. Submit the clear-text password as the answer.
+
+Ở đây, nhiệm vụ của ta là phải tìm ra được mật khẩu của tài khoản `ITbackdoor`, do đã có `IP` `username: Bob` và mật khẩu của người dùng `Bob` mình sẽ tiến hành dùng công cụ netexec để tìm ra những `password hash` có trong máy chủ  
+Chạy lệnh: `netexec smb <IP> --local-auth -u Bob -p 'HTB_@cademy_stdnt!' --sam`
+
+![bruteforce](./images/pic51.jpg)
+
+Như vậy, ta đã tìm ra được password hash của `ITbackdoor`, ta sẽ dùng công cụ `hashcat` và bộ từ điển `rockyou.txt` để giải mã password hash này  
+Đầu tiên, cần lưu mã hash này vào 1 file .txt riêng  
+Chạy lệnh: `hashcat -m 1000 DAPAN.txt /usr/share/wordlists/rockyou.txt` để tiến hành giải mã hash
+
+![bruteforce](./images/pic52.jpg)
+
+Sau 1 hồi đợi giải mã hash ta đã tìm được đáp án:
+
+![bruteforce](./images/pic53.jpg)
+
+> **Đáp án:** `matrix`
+
+---
+
+### Q18: Dump the LSA secrets on the target and discover the credentials stored. Submit the username and password as the answer. (Format: username:password, Case-Sensitive)
+
+Mình vẫn sẽ dùng công cụ `netexec` để trích xuất các `lsa`  
+Chạy lệnh: `netexec smb <IP> --local-auth -u Bob -p 'HTB_@cademy_stdnt!' --lsa`  
+câu lệnh này giống ở question 17 nhưng ở đây sự khác biệt là mình thay cờ `sam` thành cờ `lsa`
+
+![bruteforce](./images/pic54.jpg)
+
+Như vậy ta đã tìm ra được 2 cái LSA secret, đáp án là cái dưới cùng
+
+> **Đáp án:** `frontdesk:Password123`
+
+
+
