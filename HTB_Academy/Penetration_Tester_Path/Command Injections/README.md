@@ -85,6 +85,21 @@ Như vậy ta thấy file `index.php` nặng 1613 bytes
 
 > **Đáp án:** `1613`
 
+---
+
+### Q6: Use what you learned in this section to find name of the user in the '/home' folder. What user did you find?
+
+Ở đây mình sẽ chèm thêm `%0a{ls,-la}%09${PATH:0:1}home` ngay cạnh `IP` gốc  
+`%0a` là phím xuống dòng theo trong `URL Encode`  
+`{ls,-la}` là biến IFS trong môi trường linux  
+`%09` là phím `tab`  
+`${PATH:0:1}` dùng để thay thế cho dấu `/` 
+`home` ở đây là đích đến, khi ghép tất cả lại thì máy chủ sẽ thực hiện lệnh `ls -la /home` 
+
+![frontend](./images/pic10.jpg)
+
+> **Đáp án:** `1nj3c70r`
+
 
 
 
