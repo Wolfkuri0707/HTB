@@ -1,1 +1,94 @@
 # Lời giải — Command Injections
+
+### Q1: Try adding any of the injection operators after the ip in IP field. What did the error message say (in English)?
+
+Web yêu cầu nhập `IP` để kiểm tra `IP` và xác nhận xem `IP` đấy có đang chạy không, thì ta ngầm hiểu khi ta nhập `IP` vào thì bên trong máy chủ sẽ chạy lệnh `ping -c <IP>` để kiểm tra `IP`  
+Mà web này chỉ chấp nhận duy nhất `Input` là định dạng `IPv4`, ta sẽ cố tình nhập ký tự khác với định dạng `Input` web yêu cầu để lấy đáp án
+
+![answer](./images/pic1.jpg)
+
+Như ta thấy, web có báo lỗi ta nhập sai định dạng yêu cầu, và đó cũng là đáp án luôn !!!
+
+> **Đáp án:** `Please match the requested format`
+
+---
+
+### Q2: Review the HTML source code of the page to find where the front-end input validation is happening. On which line number is it?
+
+Ta sẽ `F12` để mở source code frontend lên để kiểm tra dòng nào là dòng xử lý `Input`
+
+![frontend](./images/pic2.jpg)
+
+Như ta thấy, nó ở dòng số `17`
+
+> **Đáp án:** `17`
+
+---
+
+### Q3: Try using the remaining three injection operators (new-line, &, |), and see how each works and how the output differs. Which of them only shows the output of the injected command?
+
+Do nếu nhập thẳng những ký tự `blacklist` này vào input của web thì nó sẽ báo lỗi chặn luôn, không cho chúng ta gửi gói tin đi, vậy nên ta phải dùng công cụ `Burp suite` để giải quyết vấn đề này  
+Mình sẽ bật sẵn chết độ `Intercept on` rồi mình sẽ nhập địa chỉ `IP` hợp lệ vào web, khi gửi thì gói tin sẽ bị `Burp suite` bắt lại, mình sẽ chuyển gói tin này vào mục `Repeater` rồi bắt đầu thử nghiệm chèn các code vào:
+
+![frontend](./images/chuyensangrepeater.jpg)
+
+Ban đầu thử với toán tử `|` ta thấy trang web trả về `www-data`
+
+![frontend](./images/pic4.jpg)
+
+Thử với toán tử `&` trang web trả về dữ liệu như bình thường
+
+![frontend](./images/pic5.jpg)
+
+Thử với dấu `xuống dòng` thì trang web trả về `www-data`
+
+![frontend](./images/pic6.jpg)
+
+Như vậy có sự khác biệt ở cả 3 toán tử và nguyên nhân xảy ra nó 
+
+> **Đáp án:** `|`
+
+---
+
+### Q4: Try all other injection operators to see if any of them is not blacklisted. Which of (new-line, &, |) is not blacklisted by the web application?
+
+Để tìm xem toán tử nào không bị cấm ở trong web, mình vẫn sẽ dùng công cụ `Burp suite` để tiến hành thay đổi code và kiểm tra  
+Lần này, mình sẽ dùng câu lệnh `ls`,  mình sẽ kết hợp các toán tử cùng với việc chèn lệnh này vào, nếu web có liệt kê ra được các files, folders thì tức là toán tử đấy hợp lệ  
+Ban đầu, mình sẽ thử dùng toán tử dấu xuống dòng:
+
+![frontend](./images/pic7.jpg)
+
+Như vậy ta có thể thấy kết quả trả ra là 2 files: `index.php` và `style.css`, vậy là ta đã tìm được đáp án  
+Thử nghiệm tiếp ở mấy toán tử kia sẽ trả về kết quả gì:  
+Toán tử `&` 
+
+![frontend](./images/pic8.jpg)
+
+Trả kết quả về như bình thường  
+Toán tử `|` bị chặn, báo lỗi:
+
+![frontend](./images/pic9.jpg)
+
+> **Đáp án:** `new-line`
+
+---
+
+### Q5: Use what you learned in this section to execute the command 'ls -la'. What is the size of the 'index.php' file?
+
+Trong `URL Encode` các ký tự như `%0a` là dấu xuống dòng, `%09` phím tab, ta sẽ tra các số `URL Encode` này dựa theo bảng trên internet  
+Ở bài này, mình thử dùng phím `Enter` xuống dòng bình thường trong `Burp suite` thì kết quả không trả về gì cả, thử nghĩ theo hướng khác, có thể là do sự xung đột cú pháp trong giao thức HTTP/URL, vậy nên mình sẽ thử tìm phím xuống dòng trong `URL Encode` và ký tự nó là `%0a`  
+Kết hợp với đó, mình sẽ sử dụng biến `${IFS}` của môi trường linux  
+Ngay cạnh Ip, mình sẽ chèn: `%0a{ls,-la}`
+![frontend](./images/checksize.jpg)
+
+Như vậy ta thấy file `index.php` nặng 1613 bytes
+
+> **Đáp án:** `1613`
+
+
+
+
+
+
+
+
