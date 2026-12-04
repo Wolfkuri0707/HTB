@@ -133,5 +133,77 @@ Tiếp đến, giải mã `Base64` ra như theo đề bài yêu cầu, toán t�
 
 > **Đáp án:** `/usr/share/mysql/debian_create_root_user.sql`
 
+---
+
+### Q9: What is the content of '/flag.txt'?
+
+Đầu tiên, mình mở web ra thì nó sẽ ra giao diện bắt đăng nhập  
+
+![frontend](./images/pic14.jpg)
+
+Mình sẽ dùng tài khoản với mật khẩu đề bài cho để đăng nhập:  
+`username: guest`  
+`password: guest`
+
+![frontend](./images/pic15.jpg)
+
+Màn hình hiện ra giao diện khi đăng nhập, mình đã thử xem các file txt kia nhưng chúng đều không có gì cả 
+
+![frontend](./images/pic16.jpg)
+
+Click thử vào icon `copy to` của 1 file bất kỳ thì nó ra giao diện: 
+
+![frontend](./images/pic17.jpg)
+
+Như vậy là mình đã biết destination folder ở đâu, và mình cũng suy nghĩ rằng file `flag.txt` có thể sẽ nằm ở trong thư mục này, mình bật `Intercept on` trong `Burp suite` rồi bấm vào chữ `Move` trong giao diện trang web này rồi chuyển ở phần `Intercept` trong Burp suite sang phần `Repeater`
+
+![frontend](./images/pic18.jpg)
+
+Mình sẽ thử trèn các command vào dòng 1 ở phần `Get` 
+
+![frontend](./images/pic19.jpg)
+
+Mình đã thử các dấu `|` `||` `;` nhưng đều bị báo lỗi, sau đó mình thử các `URL encode` như `%3b` `%0a` và cũng bị báo lỗi là `Malicious request denied`  
+Thử dùng `URL encode` `%26` thì lại thành công, mình test với lệnh `whoami` ngăn cách bởi dấu `'` và đã thành công: 
+
+![frontend](./images/pic20.jpg)
+
+Mình sẽ tận dụng thông tin mình vừa có và mình thử với lệnh `cat` với dấu `/` nhưng bị báo lỗi
+
+![frontend](./images/pic21.jpg)
+
+Thử thay bằng `${PATH:0:1}` thì ta đã thành công  
+Câu lệnh đầy đủ của mình: `GET /index.php?to=tmp%26'c'at%09${PATH:0:1}flag.txt&from=51459716.txt&finish=1&move=1 HTTP/1.1`
+
+![frontend](./images/pic22.jpg)
+
+> **Đáp án:** `HTB{c0mm4nd3r_1nj3c70r}`
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
